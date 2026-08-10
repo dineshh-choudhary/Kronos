@@ -151,9 +151,8 @@ def main():
     patch_config_data_path(config_src, data_path, config_run)
     print(f"Active config → {config_run}")
 
-    finetune_dir      = os.path.join(script_dir, "..", "finetune")
-    tokenizer_script  = os.path.join(finetune_dir, "train_tokenizer.py")
-    predictor_script  = os.path.join(finetune_dir, "train_predictor.py")
+    tokenizer_script  = os.path.join(script_dir, "finetune_tokenizer.py")
+    predictor_script  = os.path.join(script_dir, "finetune_base_model.py")
 
     # ── 3. Fine-tune tokenizer ────────────────────────────────────────────────
     if not args.skip_tokenizer:
@@ -161,7 +160,7 @@ def main():
             print(f"\n  WARNING: {tokenizer_script} not found.")
             print("  Run from inside the cloned Kronos repo.")
         else:
-            run([sys.executable, tokenizer_script, "--config", config_run],
+            run(["torchrun", tokenizer_script, "--config", config_run],
                 "Stage 1 / 2 — Fine-tuning KronosTokenizer on Indian data")
     else:
         print("\nSkipping tokenizer training (--skip_tokenizer set).")
@@ -171,7 +170,7 @@ def main():
         if not os.path.exists(predictor_script):
             print(f"\n  WARNING: {predictor_script} not found.")
         else:
-            run([sys.executable, predictor_script, "--config", config_run],
+            run(["torchrun", predictor_script, "--config", config_run],
                 "Stage 2 / 2 — Fine-tuning Kronos predictor on Indian data")
     else:
         print("\nSkipping predictor training (--skip_predictor set).")

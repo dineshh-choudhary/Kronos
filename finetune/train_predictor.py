@@ -182,7 +182,7 @@ def train_model(model, tokenizer, device, config, save_dir, logger, rank, world_
 def main(config: dict):
     """Main function to orchestrate the DDP training process."""
     rank, world_size, local_rank = setup_ddp()
-    device = torch.device(f"cuda:{local_rank}")
+    device = torch.device(f"cuda:{local_rank}" if torch.cuda.is_available() else "cpu")
     set_seed(config['seed'], rank)
 
     save_dir = os.path.join(config['save_path'], config['predictor_save_folder_name'])
@@ -215,7 +215,7 @@ def main(config: dict):
 
     model = Kronos.from_pretrained(config['pretrained_predictor_path'])
     model.to(device)
-    model = DDP(model, device_ids=[local_rank], find_unused_parameters=False)
+    model = DDP(model, device_ids=[local_rank], find_unused_parameters=False) if torch.cuda.is_available() else DDP(model, find_unused_parameters=False)
 
     if rank == 0:
         print(f"Predictor Model Size: {get_model_size(model.module)}")

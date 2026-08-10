@@ -1,0 +1,41 @@
+data:
+  clip: 5.0
+  data_path: /Users/dineshchoudhary/Workspace/Kronos/finetune_csv/data/india_5min.csv
+  lookback_window: 512
+  max_context: 512
+  predict_window: 20
+  test_ratio: 0.15
+  train_ratio: 0.7
+  val_ratio: 0.15
+device:
+  device_id: 0
+  use_cuda: false
+experiment:
+  description: Finetune on Indian stock market 5min data
+  name: kronos_india_finetune
+  skip_existing: false
+  train_basemodel: true
+  train_tokenizer: true
+  use_comet: false
+model_paths:
+  base_path: finetuned
+  base_save_path: ''
+  basemodel_save_name: basemodel
+  exp_name: india_5min
+  finetuned_tokenizer: ''
+  pretrained_predictor: NeoQuasar/Kronos-base
+  pretrained_tokenizer: NeoQuasar/Kronos-Tokenizer-base
+  tokenizer_save_name: tokenizer
+training:
+  accumulation_steps: 1
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  adam_weight_decay: 0.1
+  basemodel_epochs: 10
+  batch_size: 16
+  log_interval: 10
+  num_workers: 2
+  predictor_learning_rate: 5.0e-05
+  seed: 42
+  tokenizer_epochs: 10
+  tokenizer_learning_rate: 0.0001

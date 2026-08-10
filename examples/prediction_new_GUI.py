@@ -37,7 +37,7 @@ class StockPredictorGUI:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("Kronos股票预测系统")
+        self.root.title("Kronos Stock Prediction System")
         self.root.geometry("800x600")
         self.root.configure(bg='#f0f0f0')
 
@@ -49,10 +49,10 @@ class StockPredictorGUI:
 
         # 默认配置
         self.default_config = {
-            "stock_code": "600580",
-            "stock_name": "卧龙电驱",
-            "data_dir": r"D:\lianghuajiaoyi\Kronos\examples\data",
-            "output_dir": r"D:\lianghuajiaoyi\Kronos\examples\yuce",
+            "stock_code": "XAUUSD_M1",
+            "stock_name": "XAUUSD_M1",
+            "data_dir": "/Users/dineshchoudhary/Workspace/Kronos/finetune_csv/data",
+            "output_dir": "/Users/dineshchoudhary/Workspace/Kronos/examples/yuce",
             "pred_days": 60,
             "history_years": 1
         }
@@ -62,7 +62,7 @@ class StockPredictorGUI:
         # 主标题
         title_label = tk.Label(
             self.root,
-            text="🤖 Kronos股票预测系统",
+            text="🤖 Kronos Stock Prediction System",
             font=("Arial", 16, "bold"),
             bg='#f0f0f0',
             fg='#2c3e50'
@@ -72,7 +72,7 @@ class StockPredictorGUI:
         # 说明标签
         desc_label = tk.Label(
             self.root,
-            text="基于Kronos模型的多维度股票价格预测系统",
+            text="Multi-dimensional Stock Price Prediction System based on Kronos Model",
             font=("Arial", 10),
             bg='#f0f0f0',
             fg='#7f8c8d'
@@ -84,59 +84,59 @@ class StockPredictorGUI:
         main_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=10)
 
         # 输入框架
-        input_frame = tk.LabelFrame(main_frame, text="股票参数设置", font=("Arial", 11, "bold"),
+        input_frame = tk.LabelFrame(main_frame, text="Stock Parameters Settings", font=("Arial", 11, "bold"),
                                     bg='#f0f0f0', fg='#2c3e50')
         input_frame.pack(fill=tk.X, pady=10)
 
         # 股票代码输入
-        tk.Label(input_frame, text="股票代码:", bg='#f0f0f0', font=("Arial", 10)).grid(row=0, column=0, sticky=tk.W,
+        tk.Label(input_frame, text="Stock Code:", bg='#f0f0f0', font=("Arial", 10)).grid(row=0, column=0, sticky=tk.W,
                                                                                        padx=5, pady=5)
-        self.stock_code_var = tk.StringVar(value="600580")
+        self.stock_code_var = tk.StringVar(value="XAUUSD_M1")
         stock_code_entry = tk.Entry(input_frame, textvariable=self.stock_code_var, font=("Arial", 10), width=15)
         stock_code_entry.grid(row=0, column=1, padx=5, pady=5)
 
         # 股票名称输入
-        tk.Label(input_frame, text="股票名称:", bg='#f0f0f0', font=("Arial", 10)).grid(row=0, column=2, sticky=tk.W,
+        tk.Label(input_frame, text="Stock Name:", bg='#f0f0f0', font=("Arial", 10)).grid(row=0, column=2, sticky=tk.W,
                                                                                        padx=5, pady=5)
-        self.stock_name_var = tk.StringVar(value="卧龙电驱")
+        self.stock_name_var = tk.StringVar(value="XAUUSD_M1")
         stock_name_entry = tk.Entry(input_frame, textvariable=self.stock_name_var, font=("Arial", 10), width=15)
         stock_name_entry.grid(row=0, column=3, padx=5, pady=5)
 
-        # 预测天数
-        tk.Label(input_frame, text="预测天数:", bg='#f0f0f0', font=("Arial", 10)).grid(row=1, column=0, sticky=tk.W,
+        # 预测days数
+        tk.Label(input_frame, text="Prediction Days:", bg='#f0f0f0', font=("Arial", 10)).grid(row=1, column=0, sticky=tk.W,
                                                                                        padx=5, pady=5)
         self.pred_days_var = tk.StringVar(value="60")
         pred_days_entry = tk.Entry(input_frame, textvariable=self.pred_days_var, font=("Arial", 10), width=15)
         pred_days_entry.grid(row=1, column=1, padx=5, pady=5)
 
         # 历史数据年限
-        tk.Label(input_frame, text="历史年限:", bg='#f0f0f0', font=("Arial", 10)).grid(row=1, column=2, sticky=tk.W,
+        tk.Label(input_frame, text="Historical Years:", bg='#f0f0f0', font=("Arial", 10)).grid(row=1, column=2, sticky=tk.W,
                                                                                        padx=5, pady=5)
         self.history_years_var = tk.StringVar(value="1")
         history_years_entry = tk.Entry(input_frame, textvariable=self.history_years_var, font=("Arial", 10), width=15)
         history_years_entry.grid(row=1, column=3, padx=5, pady=5)
 
-        # 目录设置框架
-        dir_frame = tk.LabelFrame(main_frame, text="目录设置", font=("Arial", 11, "bold"),
+        # Directory Settings框架
+        dir_frame = tk.LabelFrame(main_frame, text="Directory Settings", font=("Arial", 11, "bold"),
                                   bg='#f0f0f0', fg='#2c3e50')
         dir_frame.pack(fill=tk.X, pady=10)
 
         # 数据目录
-        tk.Label(dir_frame, text="数据目录:", bg='#f0f0f0', font=("Arial", 10)).grid(row=0, column=0, sticky=tk.W,
+        tk.Label(dir_frame, text="Data Directory:", bg='#f0f0f0', font=("Arial", 10)).grid(row=0, column=0, sticky=tk.W,
                                                                                      padx=5, pady=5)
-        self.data_dir_var = tk.StringVar(value=r"D:\lianghuajiaoyi\Kronos\examples\data")
+        self.data_dir_var = tk.StringVar(value="/Users/dineshchoudhary/Workspace/Kronos/finetune_csv/data")
         data_dir_entry = tk.Entry(dir_frame, textvariable=self.data_dir_var, font=("Arial", 10), width=40)
         data_dir_entry.grid(row=0, column=1, padx=5, pady=5)
-        tk.Button(dir_frame, text="浏览", command=self.browse_data_dir, font=("Arial", 9)).grid(row=0, column=2, padx=5,
+        tk.Button(dir_frame, text="Browse", command=self.browse_data_dir, font=("Arial", 9)).grid(row=0, column=2, padx=5,
                                                                                                 pady=5)
 
         # 输出目录
-        tk.Label(dir_frame, text="输出目录:", bg='#f0f0f0', font=("Arial", 10)).grid(row=1, column=0, sticky=tk.W,
+        tk.Label(dir_frame, text="Output Directory:", bg='#f0f0f0', font=("Arial", 10)).grid(row=1, column=0, sticky=tk.W,
                                                                                      padx=5, pady=5)
-        self.output_dir_var = tk.StringVar(value=r"D:\lianghuajiaoyi\Kronos\examples\yuce")
+        self.output_dir_var = tk.StringVar(value="/Users/dineshchoudhary/Workspace/Kronos/examples/yuce")
         output_dir_entry = tk.Entry(dir_frame, textvariable=self.output_dir_var, font=("Arial", 10), width=40)
         output_dir_entry.grid(row=1, column=1, padx=5, pady=5)
-        tk.Button(dir_frame, text="浏览", command=self.browse_output_dir, font=("Arial", 9)).grid(row=1, column=2,
+        tk.Button(dir_frame, text="Browse", command=self.browse_output_dir, font=("Arial", 9)).grid(row=1, column=2,
                                                                                                   padx=5, pady=5)
 
         # 功能按钮框架
@@ -146,7 +146,7 @@ class StockPredictorGUI:
         # 预测按钮
         self.predict_button = tk.Button(
             button_frame,
-            text="🚀 开始预测",
+            text="🚀 Start Prediction",
             command=self.start_prediction,
             font=("Arial", 12, "bold"),
             bg='#3498db',
@@ -159,7 +159,7 @@ class StockPredictorGUI:
         # 重置按钮
         reset_button = tk.Button(
             button_frame,
-            text="🔄 重置",
+            text="🔄 Reset",
             command=self.reset_fields,
             font=("Arial", 10),
             bg='#95a5a6',
@@ -172,7 +172,7 @@ class StockPredictorGUI:
         # 退出按钮
         exit_button = tk.Button(
             button_frame,
-            text="❌ 退出",
+            text="❌ Exit",
             command=self.root.quit,
             font=("Arial", 10),
             bg='#e74c3c',
@@ -183,11 +183,11 @@ class StockPredictorGUI:
         exit_button.pack(side=tk.LEFT, padx=10)
 
         # 进度显示
-        self.progress_frame = tk.LabelFrame(main_frame, text="预测进度", font=("Arial", 11, "bold"),
+        self.progress_frame = tk.LabelFrame(main_frame, text="Prediction Progress", font=("Arial", 11, "bold"),
                                             bg='#f0f0f0', fg='#2c3e50')
         self.progress_frame.pack(fill=tk.X, pady=10)
 
-        self.progress_var = tk.StringVar(value="等待开始预测...")
+        self.progress_var = tk.StringVar(value="Waiting to start prediction...")
         progress_label = tk.Label(self.progress_frame, textvariable=self.progress_var, bg='#f0f0f0',
                                   font=("Arial", 10), wraplength=700, justify=tk.LEFT)
         progress_label.pack(padx=10, pady=10, fill=tk.X)
@@ -197,7 +197,7 @@ class StockPredictorGUI:
         self.progress_bar.pack(fill=tk.X, padx=10, pady=5)
 
         # 结果展示区域
-        self.result_frame = tk.LabelFrame(main_frame, text="预测结果", font=("Arial", 11, "bold"),
+        self.result_frame = tk.LabelFrame(main_frame, text="Prediction Results", font=("Arial", 11, "bold"),
                                           bg='#f0f0f0', fg='#2c3e50')
         self.result_frame.pack(fill=tk.BOTH, expand=True, pady=10)
 
@@ -208,27 +208,27 @@ class StockPredictorGUI:
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y, pady=5)
 
     def browse_data_dir(self):
-        """浏览数据目录"""
+        """Browse数据目录"""
         directory = filedialog.askdirectory()
         if directory:
             self.data_dir_var.set(directory)
 
     def browse_output_dir(self):
-        """浏览输出目录"""
+        """Browse输出目录"""
         directory = filedialog.askdirectory()
         if directory:
             self.output_dir_var.set(directory)
 
     def reset_fields(self):
         """重置输入字段"""
-        self.stock_code_var.set("600580")
-        self.stock_name_var.set("卧龙电驱")
+        self.stock_code_var.set("XAUUSD_M1")
+        self.stock_name_var.set("XAUUSD_M1")
         self.pred_days_var.set("60")
         self.history_years_var.set("1")
-        self.data_dir_var.set(r"D:\lianghuajiaoyi\Kronos\examples\data")
-        self.output_dir_var.set(r"D:\lianghuajiaoyi\Kronos\examples\yuce")
+        self.data_dir_var.set("/Users/dineshchoudhary/Workspace/Kronos/finetune_csv/data")
+        self.output_dir_var.set("/Users/dineshchoudhary/Workspace/Kronos/examples/yuce")
         self.result_text.delete(1.0, tk.END)
-        self.progress_var.set("等待开始预测...")
+        self.progress_var.set("Waiting to start prediction...")
 
     def start_prediction(self):
         """开始预测"""
@@ -259,25 +259,25 @@ class StockPredictorGUI:
             history_years = int(self.history_years_var.get())
 
             if not stock_code:
-                messagebox.showerror("错误", "请输入股票代码")
+                messagebox.showerror("Error", "Please enter stock code")
                 return False
 
             if not stock_name:
-                messagebox.showerror("错误", "请输入股票名称")
+                messagebox.showerror("Error", "Please enter stock name")
                 return False
 
             if pred_days <= 0 or pred_days > 365:
-                messagebox.showerror("错误", "预测天数应在1-365天之间")
+                messagebox.showerror("Error", "Prediction days should be between 1-365")
                 return False
 
             if history_years <= 0 or history_years > 10:
-                messagebox.showerror("错误", "历史年限应在1-10年之间")
+                messagebox.showerror("Error", "Historical years should be between 1-10")
                 return False
 
             return True
 
         except ValueError:
-            messagebox.showerror("错误", "请输入有效的数字")
+            messagebox.showerror("Error", "Please enter valid numbers")
             return False
 
     def run_prediction(self):
@@ -292,7 +292,7 @@ class StockPredictorGUI:
             output_dir = self.output_dir_var.get()
 
             # 更新进度
-            self.update_progress("🎯 开始股票预测流程...")
+            self.update_progress("🎯 Starting stock prediction process...")
 
             # 运行预测
             success, result = run_comprehensive_prediction_gui(
@@ -302,15 +302,15 @@ class StockPredictorGUI:
             )
 
             if success:
-                self.update_progress("✅ 预测完成！")
-                messagebox.showinfo("完成", f"{stock_name}({stock_code})预测完成！\n图表已保存到输出目录。")
+                self.update_progress("✅ Prediction completed!")
+                messagebox.showinfo("Complete", f"{stock_name}({stock_code})预测Complete！\n图表已保存到输出目录。")
             else:
-                self.update_progress("❌ 预测失败")
-                messagebox.showerror("错误", f"预测失败: {result}")
+                self.update_progress("❌ Prediction failed")
+                messagebox.showerror("Error", f"Prediction failed: {result}")
 
         except Exception as e:
-            self.update_progress(f"❌ 预测过程出现错误: {str(e)}")
-            messagebox.showerror("错误", f"预测过程出现错误: {str(e)}")
+            self.update_progress(f"❌ 预测过程出现Error: {str(e)}")
+            messagebox.showerror("Error", f"预测过程出现Error: {str(e)}")
         finally:
             # 重新启用预测按钮
             self.root.after(0, lambda: self.predict_button.config(state=tk.NORMAL))
@@ -333,7 +333,7 @@ def ensure_output_directory(output_dir):
     """确保输出目录存在，如果不存在则创建"""
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
-        print(f"✅ 创建输出目录: {output_dir}")
+        print(f"✅ 创建Output Directory: {output_dir}")
     return output_dir
 
 
@@ -413,7 +413,7 @@ def create_realistic_fallback_data(stock_code="600580"):
         '600580': {'name': '卧龙电驱', 'current_price': 15.20, 'range': (12.0, 20.0)},
         '300207': {'name': '欣旺达', 'current_price': 33.79, 'range': (28.0, 38.0)},
         '300418': {'name': '昆仑万维', 'current_price': 48.59, 'range': (40.0, 55.0)},
-        '002354': {'name': '天娱数科', 'current_price': 15.20, 'range': (12.0, 20.0)},
+        '002354': {'name': 'days娱数科', 'current_price': 15.20, 'range': (12.0, 20.0)},
         '000001': {'name': '平安银行', 'current_price': 12.50, 'range': (10.0, 16.0)},
         '600036': {'name': '招商银行', 'current_price': 35.80, 'range': (30.0, 42.0)},
     }
@@ -509,8 +509,12 @@ def get_stock_data(stock_code, data_dir):
     获取股票数据，如果数据文件不存在则从API获取真实数据
     """
     csv_file_path = os.path.join(data_dir, f"{stock_code}_stock_data.csv")
+    exact_file_path = os.path.join(data_dir, f"{stock_code}.csv")
 
-    if os.path.exists(csv_file_path):
+    if os.path.exists(exact_file_path):
+        print(f"📁 使用现有数据文件: {exact_file_path}")
+        return True, exact_file_path
+    elif os.path.exists(csv_file_path):
         print(f"📁 使用现有数据文件: {csv_file_path}")
         return True, csv_file_path
     else:
@@ -575,7 +579,7 @@ def prepare_stock_data(csv_file_path, stock_code, history_years=1):
         print(f"  {row['timestamps'].strftime('%Y-%m-%d')}: {row['close']:.2f}元")
 
     current_price = df['close'].iloc[-1]
-    print(f"✅ 数据加载完成，共 {len(df)} 条记录")
+    print(f"✅ 数据加载Complete，共 {len(df)} 条记录")
     print(f"时间范围: {df['timestamps'].min()} 到 {df['timestamps'].max()}")
     print(f"价格范围: {df['close'].min():.2f} - {df['close'].max():.2f}")
     print(f"当前价格: {current_price:.2f}元")
@@ -585,7 +589,7 @@ def prepare_stock_data(csv_file_path, stock_code, history_years=1):
 
 def calculate_prediction_parameters(df, target_days=60):
     """
-    根据目标预测天数计算合适的参数
+    根据目标预测days数计算合适的参数
     """
     # 计算平均交易日数量
     total_days = (df['timestamps'].max() - df['timestamps'].min()).days
@@ -605,8 +609,8 @@ def calculate_prediction_parameters(df, target_days=60):
     pred_len = max(20, min(pred_len, 120))
 
     print(f"📊 参数计算:")
-    print(f"  目标预测天数: {target_days} 天（自然日）")
-    print(f"  预计交易日数量: {pred_trading_days} 天")
+    print(f"  目标Prediction Days: {target_days} days（自然日）")
+    print(f"  预计交易日数量: {pred_trading_days} days")
     print(f"  回看期数 (lookback): {lookback}")
     print(f"  预测期数 (pred_len): {pred_len}")
 
@@ -638,7 +642,7 @@ def generate_trading_dates_only(last_date, pred_len):
             trading_dates.append(current_date)
         current_date += timedelta(days=1)
 
-    print(f"📅 生成的纯交易日: 共 {len(trading_dates)} 天")
+    print(f"📅 生成的纯交易日: 共 {len(trading_dates)} days")
     if trading_dates:
         print(f"   起始: {trading_dates[0].strftime('%Y-%m-%d')}")
         print(f"   结束: {trading_dates[-1].strftime('%Y-%m-%d')}")
@@ -759,13 +763,13 @@ class EnhancedMarketFactorAnalyzer:
                     'market_status': '主升浪' if overall_uptrend else '震荡调整'
                 }
 
-                print(f"✅ 大盘分析完成: {final_analysis['market_status']}, 综合趋势强度: {avg_trend_strength:.2f}")
+                print(f"✅ 大盘分析Complete: {final_analysis['market_status']}, 综合趋势强度: {avg_trend_strength:.2f}")
                 return final_analysis
 
             return self._get_default_market_analysis()
 
         except Exception as e:
-            print(f"❌ 大盘分析错误: {e}")
+            print(f"❌ 大盘分析Error: {e}")
             return self._get_default_market_analysis()
 
     def analyze_sector_resonance(self, stock_code):
@@ -832,11 +836,11 @@ class EnhancedMarketFactorAnalyzer:
                 'sector_count': len(matched_sectors)
             }
 
-            print(f"✅ 板块分析完成: {industry}, 匹配{len(matched_sectors)}个热门板块, 共振分数: {resonance_score:.2f}")
+            print(f"✅ 板块分析Complete: {industry}, 匹配{len(matched_sectors)}个热门板块, 共振分数: {resonance_score:.2f}")
             return analysis
 
         except Exception as e:
-            print(f"❌ 板块分析错误: {e}")
+            print(f"❌ 板块分析Error: {e}")
             return self._get_default_sector_analysis()
 
     def analyze_macro_factors(self):
@@ -885,11 +889,11 @@ class EnhancedMarketFactorAnalyzer:
             }
 
             print(
-                f"✅ 宏观分析完成: 美国{us_rate_analysis['trend']}, 国内政策积极, 宏观评分: {macro_analysis['overall_macro_score']:.2f}")
+                f"✅ 宏观分析Complete: 美国{us_rate_analysis['trend']}, 国内政策积极, 宏观评分: {macro_analysis['overall_macro_score']:.2f}")
             return macro_analysis
 
         except Exception as e:
-            print(f"❌ 宏观分析错误: {e}")
+            print(f"❌ 宏观分析Error: {e}")
             return self._get_default_macro_analysis()
 
     def analyze_company_fundamentals(self, stock_code):
@@ -936,11 +940,11 @@ class EnhancedMarketFactorAnalyzer:
                     'fundamental_score': 0.5
                 }
 
-            print(f"✅ 基本面分析完成: {fundamentals['company_name']}, 评分: {fundamentals['fundamental_score']:.2f}")
+            print(f"✅ 基本面分析Complete: {fundamentals['company_name']}, 评分: {fundamentals['fundamental_score']:.2f}")
             return fundamentals
 
         except Exception as e:
-            print(f"❌ 基本面分析错误: {e}")
+            print(f"❌ 基本面分析Error: {e}")
             return self._get_default_fundamental_analysis()
 
     def _calculate_trend_strength(self, df):
@@ -996,9 +1000,9 @@ class EnhancedMarketFactorAnalyzer:
 # ==================== 优化的预测平滑函数 ====================
 def smooth_prediction_results(prediction_df, historical_df, smooth_factor=0.3):
     """
-    🎯 优化预测结果的平滑处理，避免剧烈波动
+    🎯 优化Prediction Results的平滑处理，避免剧烈波动
     """
-    print("🔄 应用预测结果平滑处理...")
+    print("🔄 应用Prediction Results平滑处理...")
 
     smoothed_df = prediction_df.copy()
 
@@ -1038,7 +1042,7 @@ def smooth_prediction_results(prediction_df, historical_df, smooth_factor=0.3):
 
         smoothed_df['volume'] = np.clip(adjusted_volume, volume_min, volume_max)
 
-    print("✅ 预测结果平滑完成")
+    print("✅ Prediction Results平滑Complete")
     return smoothed_df
 
 
@@ -1097,16 +1101,16 @@ def apply_post_holiday_adjustment(prediction_df, future_dates, holiday_periods):
                     for idx in post_holiday_indices:
                         adjusted_df.iloc[idx][col] = adjusted_df.iloc[idx][col] * (1 + effect_strength)
 
-    print("✅ 节后调整完成")
+    print("✅ 节后调整Complete")
     return adjusted_df
 
 
 # ==================== 价格合理性检查函数 ====================
 def validate_prediction_results(historical_df, prediction_df, max_price_change=0.3):
     """
-    🎯 验证预测结果的合理性，避免异常价格波动
+    🎯 验证Prediction Results的合理性，避免异常价格波动
     """
-    print("🔍 验证预测结果合理性...")
+    print("🔍 验证Prediction Results合理性...")
 
     validated_df = prediction_df.copy()
     current_price = historical_df['close'].iloc[-1]
@@ -1132,7 +1136,7 @@ def validate_prediction_results(historical_df, prediction_df, max_price_change=0
 
                     print(f"⚠️  修正异常{col}价格: {predicted_price:.2f} -> {corrected_price:.2f}")
 
-    print("✅ 预测结果验证完成")
+    print("✅ Prediction Results验证Complete")
     return validated_df
 
 
@@ -1161,45 +1165,45 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
         update_progress("=" * 50)
 
         # 1. 获取数据
-        update_progress("\n步骤1: 获取股票数据...")
+        update_progress("\nStep 1: Fetching stock data...")
         success, csv_file_path = get_stock_data(stock_code, data_dir)
         if not success:
             update_result("❌ 无法获取股票数据，预测终止")
             return False, "无法获取股票数据"
 
         # 2. 加载模型和分词器
-        update_progress("\n步骤2: 加载Kronos模型和分词器...")
+        update_progress("\nStep 2: Loading Kronos model and tokenizer...")
         try:
             tokenizer = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-base")
             model = Kronos.from_pretrained("NeoQuasar/Kronos-base")
-            update_progress("✅ 模型加载完成 - 使用Kronos-base模型")
+            update_progress("✅ 模型加载Complete - 使用Kronos-base模型")
         except Exception as e:
-            error_msg = f"❌ 模型加载失败: {e}"
+            error_msg = f"❌ Model loading failed: {e}"
             update_result(error_msg)
-            update_progress("⚠️ 预测功能不可用，请检查模型安装")
+            update_progress("⚠️ Prediction feature unavailable, please check model installation")
             return False, error_msg
 
         # 3. 实例化预测器
-        update_progress("步骤3: 初始化预测器...")
-        predictor = KronosPredictor(model, tokenizer, device="cuda:0", max_context=512)
-        update_progress("✅ 预测器初始化完成")
+        update_progress("Step 3: Initializing predictor...")
+        predictor = KronosPredictor(model, tokenizer, max_context=512)
+        update_progress("✅ 预测器初始化Complete")
 
         # 4. 准备数据
-        update_progress("步骤4: 准备股票数据...")
+        update_progress("Step 4: Preparing stock data...")
         df = prepare_stock_data(csv_file_path, stock_code, history_years)
 
         # 5. 计算预测参数
-        update_progress("步骤5: 计算预测参数...")
+        update_progress("Step 5: Calculating prediction parameters...")
         lookback, pred_len = calculate_prediction_parameters(df, target_days=pred_days)
 
         if pred_len <= 0:
-            update_result("❌ 数据量不足，无法进行预测")
+            update_result("❌ Insufficient data, cannot predict")
             return False, "数据量不足"
 
         update_progress(f"✅ 最终参数 - 回看期: {lookback}, 预测期: {pred_len}")
 
         # 6. 准备输入数据
-        update_progress("步骤6: 准备输入数据...")
+        update_progress("Step 6: Preparing input data...")
         x_df = df.loc[-lookback:, ['open', 'high', 'low', 'close', 'volume', 'amount']].reset_index(drop=True)
         x_timestamp = df.loc[-lookback:, 'timestamps'].reset_index(drop=True)
 
@@ -1208,7 +1212,7 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
         future_dates = generate_trading_dates_only(last_historical_date, pred_len)
 
         if len(future_dates) < pred_len:
-            update_progress(f"⚠️ 警告：只生成了 {len(future_dates)} 个交易日，少于请求的 {pred_len} 天")
+            update_progress(f"⚠️ Warning: Only generated {len(future_dates)} trading days, less than requested {pred_len} days")
             pred_len = len(future_dates)
 
         update_progress(f"输入数据形状: {x_df.shape}")
@@ -1217,7 +1221,7 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
             update_progress(f"预测时间范围: {future_dates[0]} 到 {future_dates[-1]}")
 
         # 7. 执行基础预测
-        update_progress("步骤7: 执行基础价格预测...")
+        update_progress("Step 7: Executing bas础价格预测...")
         pred_df = predictor.predict(
             df=x_df,
             x_timestamp=x_timestamp,
@@ -1229,15 +1233,15 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
             verbose=True
         )
 
-        update_progress("✅ 基础预测完成")
+        update_progress("✅ 基础预测Complete")
 
         # 🎯 新增：对基础预测进行合理性检查
-        update_progress("步骤7.2: 验证预测结果合理性...")
+        update_progress("步骤7.2: 验证Prediction Results合理性...")
         historical_df_for_validation = df.loc[-lookback:].reset_index(drop=True)
         validated_pred_df = validate_prediction_results(historical_df_for_validation, pred_df)
 
         # 🎯 新增：对基础预测进行平滑处理
-        update_progress("步骤7.5: 对预测结果进行平滑优化...")
+        update_progress("步骤7.5: 对Prediction Results进行平滑优化...")
         smoothed_pred_df = smooth_prediction_results(validated_pred_df, historical_df_for_validation)
 
         # 🎯 修复：应用节后调整（特别是国庆节后）
@@ -1256,12 +1260,12 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
         update_progress("步骤8: 应用多维度市场因素增强预测...")
         enhanced_pred_df, enhancement_info = enhance_prediction_with_market_factors(
             df.loc[-lookback:].reset_index(drop=True),
-            adjusted_pred_df,  # 使用平滑调整后的预测结果
+            adjusted_pred_df,  # 使用平滑调整后的Prediction Results
             stock_code,
             market_analyzer
         )
 
-        # 将增强预测结果添加到信息中
+        # 将增强Prediction Results添加到信息中
         enhancement_info['enhanced_prediction'] = enhanced_pred_df
 
         # 9. 创建综合市场分析报告
@@ -1286,7 +1290,7 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
             base_change_pct = (base_predicted_price / current_price - 1) * 100
             enhanced_change_pct = (enhanced_predicted_price / current_price - 1) * 100
 
-            # 输出预测结果
+            # 输出Prediction Results
             update_result(f"\n📈 {stock_name}({stock_code}) 预测报告")
             update_result("=" * 50)
             update_result(f"当前价格: {current_price:.2f} 元")
@@ -1311,13 +1315,13 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
             prediction_details.to_csv(prediction_file, index=False, encoding='utf-8-sig')
             update_progress(f"💾 详细预测数据已保存: {prediction_file}")
 
-        update_progress(f"\n🎉 {stock_name}({stock_code}) 预测完成!")
+        update_progress(f"\n🎉 {stock_name}({stock_code}) 预测Complete!")
         update_progress(f"📊 预测图表: {chart_path}")
 
-        return True, "预测完成"
+        return True, "预测Complete"
 
     except Exception as e:
-        error_msg = f"❌ 预测过程中出现错误: {e}"
+        error_msg = f"❌ 预测过程中出现Error: {e}"
         update_result(error_msg)
         import traceback
         traceback.print_exc()
@@ -1326,7 +1330,7 @@ def run_comprehensive_prediction_gui(stock_code, stock_name, data_dir, pred_days
 
 def enhance_prediction_with_market_factors(historical_df, prediction_df, stock_code, market_analyzer):
     """
-    使用市场因素增强预测结果
+    使用市场因素增强Prediction Results
     """
     print("\n🎯 使用市场因素增强预测...")
 
@@ -1343,7 +1347,7 @@ def enhance_prediction_with_market_factors(historical_df, prediction_df, stock_c
 
     print(f"📈 综合调整因子: {adjustment_factor:.4f}")
 
-    # 应用调整到预测结果
+    # 应用调整到Prediction Results
     enhanced_prediction = prediction_df.copy()
 
     # 对价格预测进行调整
@@ -1568,7 +1572,7 @@ def plot_optimized_prediction_gui(historical_df, base_pred_df, enhanced_pred_df,
 
 def mark_key_dates_safe(ax, future_dates, pred_df):
     """
-    🎯 安全版：标记关键日期和价格点，避免类型错误
+    🎯 安全版：标记关键日期和价格点，避免类型Error
     """
     if len(future_dates) == 0 or len(pred_df) == 0:
         return
@@ -1609,7 +1613,7 @@ def mark_key_dates_safe(ax, future_dates, pred_df):
                     's', color='blue', markersize=6, label=f'最终预测: {final_price:.2f}')
 
     except Exception as e:
-        print(f"⚠️ 标记关键日期时出现错误: {e}")
+        print(f"⚠️ 标记关键日期时出现Error: {e}")
         # 如果出错，跳过标记但不影响整体流程
 
 

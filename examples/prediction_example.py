@@ -7,31 +7,40 @@ from model import Kronos, KronosTokenizer, KronosPredictor
 
 def plot_prediction(kline_df, pred_df):
     pred_df.index = kline_df.index[-pred_df.shape[0]:]
-    sr_close = kline_df['close']
-    sr_pred_close = pred_df['close']
-    sr_close.name = 'Ground Truth'
-    sr_pred_close.name = "Prediction"
 
-    sr_volume = kline_df['volume']
-    sr_pred_volume = pred_df['volume']
-    sr_volume.name = 'Ground Truth'
-    sr_pred_volume.name = "Prediction"
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True, gridspec_kw={'height_ratios': [3, 1]})
 
-    close_df = pd.concat([sr_close, sr_pred_close], axis=1)
-    volume_df = pd.concat([sr_volume, sr_pred_volume], axis=1)
+    width = 0.6
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6), sharex=True)
+    # Plot Ground Truth Candlesticks
+    up = kline_df[kline_df['close'] >= kline_df['open']]
+    down = kline_df[kline_df['close'] < kline_df['open']]
 
-    ax1.plot(close_df['Ground Truth'], label='Ground Truth', color='blue', linewidth=1.5)
-    ax1.plot(close_df['Prediction'], label='Prediction', color='red', linewidth=1.5)
-    ax1.set_ylabel('Close Price', fontsize=14)
-    ax1.legend(loc='lower left', fontsize=12)
+    ax1.vlines(up.index, up['low'], up['high'], color='green')
+    ax1.vlines(down.index, down['low'], down['high'], color='red')
+    ax1.bar(up.index, up['close'] - up['open'], width, bottom=up['open'], color='green', label='Ground Truth (Up)')
+    ax1.bar(down.index, down['open'] - down['close'], width, bottom=down['close'], color='red', label='Ground Truth (Down)')
+
+    # Plot Prediction Candlesticks
+    up_pred = pred_df[pred_df['close'] >= pred_df['open']]
+    down_pred = pred_df[pred_df['close'] < pred_df['open']]
+
+    ax1.vlines(up_pred.index, up_pred['low'], up_pred['high'], color='blue', alpha=0.7)
+    ax1.vlines(down_pred.index, down_pred['low'], down_pred['high'], color='orange', alpha=0.7)
+    ax1.bar(up_pred.index, up_pred['close'] - up_pred['open'], width, bottom=up_pred['open'], color='blue', alpha=0.7, label='Prediction (Up)')
+    ax1.bar(down_pred.index, down_pred['open'] - down_pred['close'], width, bottom=down_pred['close'], color='orange', alpha=0.7, label='Prediction (Down)')
+
+    ax1.set_ylabel('Price', fontsize=14)
+    handles, labels = ax1.get_legend_handles_labels()
+    by_label = dict(zip(labels, handles))
+    ax1.legend(by_label.values(), by_label.keys(), loc='best', fontsize=10)
     ax1.grid(True)
 
-    ax2.plot(volume_df['Ground Truth'], label='Ground Truth', color='blue', linewidth=1.5)
-    ax2.plot(volume_df['Prediction'], label='Prediction', color='red', linewidth=1.5)
+    # Plot Volume
+    ax2.bar(kline_df.index, kline_df['volume'], color='gray', alpha=0.5, label='Ground Truth Volume')
+    ax2.bar(pred_df.index, pred_df['volume'], color='blue', alpha=0.5, label='Prediction Volume')
     ax2.set_ylabel('Volume', fontsize=14)
-    ax2.legend(loc='upper left', fontsize=12)
+    ax2.legend(loc='best', fontsize=10)
     ax2.grid(True)
 
     plt.tight_layout()
@@ -40,19 +49,19 @@ def plot_prediction(kline_df, pred_df):
 
 # 1. Load Model and Tokenizer
 tokenizer = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-base")
-model = Kronos.from_pretrained("NeoQuasar/Kronos-small")
+model = Kronos.from_pretrained("NeoQuasar/Kronos-base")
 
 # 2. Instantiate Predictor
 predictor = KronosPredictor(model, tokenizer, max_context=512)
 
 # 3. Prepare Data
-df = pd.read_csv("./data/XSHG_5min_600977.csv")
+df = pd.read_csv("/Users/dineshchoudhary/Workspace/Kronos/finetune_csv/data/XAUUSD_M1.csv")
 df['timestamps'] = pd.to_datetime(df['timestamps'])
 
-lookback = 400
-pred_len = 120
+lookback = 300
+pred_len = 10
 
-x_df = df.loc[:lookback-1, ['open', 'high', 'low', 'close', 'volume', 'amount']]
+x_df = df.loc[:lookback-1, ['open', 'high', 'low', 'close', 'volume']]
 x_timestamp = df.loc[:lookback-1, 'timestamps']
 y_timestamp = df.loc[lookback:lookback+pred_len-1, 'timestamps']
 
@@ -64,7 +73,7 @@ pred_df = predictor.predict(
     pred_len=pred_len,
     T=1.0,
     top_p=0.9,
-    sample_count=1,
+    sample_count=2,
     verbose=True
 )
 

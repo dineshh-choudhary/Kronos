@@ -1947,14 +1947,23 @@ function setBtStatus(state, msg) {
   msgEl.textContent = msg;
 }
 
+let currentBtViewMode = 'windows';
+let currentBtResults  = null;
+
 function renderBacktestResults(res) {
+  currentBtResults = res;
   const m = res.metrics;
-  const dirColor = m.directional_accuracy >= 55 ? 'var(--green)' : m.directional_accuracy >= 45 ? 'var(--yellow)' : 'var(--red)';
+  const wAcc = m.window_dir_accuracy !== undefined ? m.window_dir_accuracy : m.directional_accuracy;
+  const cAcc = m.candle_dir_accuracy !== undefined ? m.candle_dir_accuracy : m.directional_accuracy;
+
+  const wDirColor = wAcc >= 55 ? 'var(--green)' : wAcc >= 45 ? 'var(--yellow)' : 'var(--red)';
+  const cDirColor = cAcc >= 55 ? 'var(--green)' : cAcc >= 45 ? 'var(--yellow)' : 'var(--red)';
 
   const startDateStr = res.start ? new Date(res.start).toLocaleDateString() : '—';
   const endDateStr = res.end ? new Date(res.end).toLocaleDateString() : '—';
   const lookbackVal = m.lookback || document.getElementById('slBtLookback').value;
   const predLenVal = m.pred_len || document.getElementById('slBtPredLen').value;
+  const wCorrectCount = m.window_dir_correct !== undefined ? m.window_dir_correct : '—';
 
   let html = `
     <div style="margin-bottom:10px;font-size:11px;color:var(--text2);display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface2);padding:8px 12px;border-radius:6px;border:1px solid var(--border);">
@@ -1965,10 +1974,15 @@ function renderBacktestResults(res) {
     </div>
 
     <div class="metrics-grid">
+      <div class="metric-card" style="border:1px solid var(--border2)">
+        <div class="metric-label" style="color:var(--text);font-weight:700">🎯 Window Dir Accuracy</div>
+        <div class="metric-value" style="color:${wDirColor}">${wAcc}%</div>
+        <div class="metric-sub">${wCorrectCount}/${m.total_windows} windows correct (${predLenVal} candles/window)</div>
+      </div>
       <div class="metric-card">
-        <div class="metric-label">Directional Accuracy</div>
-        <div class="metric-value" style="color:${dirColor}">${m.directional_accuracy}%</div>
-        <div class="metric-sub">Random baseline = 50%</div>
+        <div class="metric-label">Candle Dir Accuracy</div>
+        <div class="metric-value" style="color:${cDirColor}">${cAcc}%</div>
+        <div class="metric-sub">Across ${m.evaluated_candles} candles</div>
       </div>
       <div class="metric-card">
         <div class="metric-label">RMSE</div>
@@ -1985,42 +1999,110 @@ function renderBacktestResults(res) {
         <div class="metric-value">${m.mape}%</div>
         <div class="metric-sub">Mean abs pct error</div>
       </div>
-      <div class="metric-card">
-        <div class="metric-label">Candles Evaluated</div>
-        <div class="metric-value" style="color:var(--accent)">${m.evaluated_candles}</div>
-        <div class="metric-sub">Across ${m.total_windows} windows</div>
+    </div>
+
+    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;width:auto;margin:0;${currentBtViewMode==='windows'?'background:var(--accent);color:#fff;border-color:var(--accent);':''}" onclick="switchBtViewTable('windows')">
+          🪟 Window Summary (${(res.window_summary||[]).length})
+        </button>
+        <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;width:auto;margin:0;${currentBtViewMode==='candles'?'background:var(--accent);color:#fff;border-color:var(--accent);':''}" onclick="switchBtViewTable('candles')">
+          🕯 Candle Details (${(res.table||[]).length})
+        </button>
+      </div>
+      <div style="font-size:11px;color:var(--text2);">
+        <span class="leg-dot" style="background:var(--green)"></span> Actual &nbsp;
+        <span class="leg-dot" style="background:var(--purple)"></span> Predicted
       </div>
     </div>
-    <div style="margin-bottom:8px;font-size:11px;color:var(--text2);">
-      <span class="leg-dot" style="background:var(--green)"></span> Actual &nbsp;
-      <span class="leg-dot" style="background:var(--purple)"></span> Predicted
-    </div>
-    <table class="data-table">
-      <thead><tr>
-        <th>Win #</th>
-        <th>Timestamp</th>
-        <th>Act Open</th><th>Act Close</th><th>Pred Close</th>
-        <th>Abs Err</th><th>Pct Err</th><th>Dir</th>
-      </tr></thead>
-      <tbody>
+    <div id="btTableContainer"></div>
   `;
-  (res.table || []).slice(0, 200).forEach(row => {
-    const match = row.dir_match;
-    const matchCol = match ? 'var(--green)' : 'var(--red)';
-    const winStr = row.window ? `W${row.window}` : '—';
-    html += `<tr>
-      <td style="color:var(--accent);font-weight:600">${winStr}</td>
-      <td style="color:var(--text3)">${row.timestamp ? row.timestamp.replace('T', ' ').slice(0,16) : '—'}</td>
-      <td>${fmt(row.actual_open)}</td>
-      <td>${fmt(row.actual_close)}</td>
-      <td style="color:var(--purple)">${fmt(row.pred_close)}</td>
-      <td>${fmt(row.abs_error)}</td>
-      <td>${row.pct_error}%</td>
-      <td style="color:${matchCol}">${match ? '✓' : '✗'}</td>
-    </tr>`;
-  });
-  html += '</tbody></table>';
+
   document.getElementById('btResultsWrap').innerHTML = html;
+  renderBtSubTable();
+}
+
+function switchBtViewTable(mode) {
+  currentBtViewMode = mode;
+  if (currentBtResults) renderBacktestResults(currentBtResults);
+}
+
+function renderBtSubTable() {
+  const container = document.getElementById('btTableContainer');
+  if (!container || !currentBtResults) return;
+
+  if (currentBtViewMode === 'windows') {
+    // Window Summary Table
+    const windows = currentBtResults.window_summary || [];
+    let html = `
+      <table class="data-table">
+        <thead><tr>
+          <th>Window #</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Start Price</th>
+          <th>Actual End (Move %)</th>
+          <th>Pred End (Move %)</th>
+          <th>Window Dir Match</th>
+        </tr></thead>
+        <tbody>
+    `;
+    windows.forEach(w => {
+      const match = w.window_dir_match;
+      const matchCol = match ? 'var(--green)' : 'var(--red)';
+      const actSign  = w.actual_move_pct >= 0 ? '+' : '';
+      const predSign = w.pred_move_pct >= 0 ? '+' : '';
+      const actCol   = w.actual_move_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const predCol  = w.pred_move_pct >= 0 ? 'var(--green)' : 'var(--red)';
+      const tStartStr = w.ts_start ? w.ts_start.replace('T', ' ').slice(0, 16) : '—';
+      const tEndStr   = w.ts_end ? w.ts_end.replace('T', ' ').slice(0, 16) : '—';
+
+      html += `<tr>
+        <td style="color:var(--accent);font-weight:700">Window ${w.window}</td>
+        <td style="color:var(--text3)">${tStartStr}</td>
+        <td style="color:var(--text3)">${tEndStr}</td>
+        <td>${fmt(w.start_price)}</td>
+        <td>${fmt(w.actual_end)} <span style="color:${actCol}">(${actSign}${w.actual_move_pct}%)</span></td>
+        <td style="color:var(--purple)">${fmt(w.pred_end)} <span style="color:${predCol}">(${predSign}${w.pred_move_pct}%)</span></td>
+        <td style="color:${matchCol};font-weight:700">${match ? '✓ MATCH' : '✗ MISMATCH'}</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  } else {
+    // Candle Details Table
+    const rows = currentBtResults.table || [];
+    let html = `
+      <table class="data-table">
+        <thead><tr>
+          <th>Win #</th>
+          <th>Timestamp</th>
+          <th>Act Open</th><th>Act Close</th><th>Pred Close</th>
+          <th>Abs Err</th><th>Pct Err</th><th>Candle Dir</th><th>Win Dir</th>
+        </tr></thead>
+        <tbody>
+    `;
+    rows.slice(0, 250).forEach(row => {
+      const cMatch = row.dir_match;
+      const wMatch = row.window_dir_match;
+      const cMatchCol = cMatch ? 'var(--green)' : 'var(--red)';
+      const wMatchCol = wMatch ? 'var(--green)' : 'var(--red)';
+      const winStr = row.window ? `W${row.window}` : '—';
+      html += `<tr>
+        <td style="color:var(--accent);font-weight:600">${winStr}</td>
+        <td style="color:var(--text3)">${row.timestamp ? row.timestamp.replace('T', ' ').slice(0,16) : '—'}</td>
+        <td>${fmt(row.actual_open)}</td>
+        <td>${fmt(row.actual_close)}</td>
+        <td style="color:var(--purple)">${fmt(row.pred_close)}</td>
+        <td>${fmt(row.abs_error)}</td>
+        <td>${row.pct_error}%</td>
+        <td style="color:${cMatchCol}">${cMatch ? '✓' : '✗'}</td>
+        <td style="color:${wMatchCol}">${wMatch ? '✓' : '✗'}</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
 }
 
 let btPredSeries   = null;

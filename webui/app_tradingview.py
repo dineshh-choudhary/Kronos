@@ -326,9 +326,11 @@ def _backtest_worker(job_id: str, symbol: str, timeframe: str,
 
         logger.info("[job %s] Running rolling backtest (%d candles)", job_id, len(df))
 
-        rows        = []
-        n_windows   = 0
-        dir_correct = 0
+        rows           = []
+        window_summary = []
+        window_dir_correct = 0
+        candle_dir_correct = 0
+        n_candles = 0
 
         # Step through history: every pred_len candles, run a prediction
         positions = range(lookback, len(df) - pred_len, pred_len)
@@ -348,7 +350,46 @@ def _backtest_worker(job_id: str, symbol: str, timeframe: str,
                 continue
 
             min_len = min(len(actual_df), len(pred_df))
+            if min_len == 0:
+                continue
+
             window_num = i + 1
+
+            # Window-level directional accuracy calculation: across full prediction horizon
+            start_price     = float(actual_df["open"].iloc[0])
+            act_window_end  = float(actual_df["close"].iloc[min_len - 1])
+            pred_window_end = _safe_float(pred_df["close"].iloc[min_len - 1])
+
+            act_window_move  = act_window_end - start_price
+            pred_window_move = pred_window_end - start_price
+
+            act_window_dir  = 1 if act_window_move >= 0 else -1
+            pred_window_dir = 1 if pred_window_move >= 0 else -1
+            w_match         = (act_window_dir == pred_window_dir)
+
+            if w_match:
+                window_dir_correct += 1
+
+            act_w_pct  = (act_window_move / start_price * 100) if start_price != 0 else 0.0
+            pred_w_pct = (pred_window_move / start_price * 100) if start_price != 0 else 0.0
+
+            ts_start = pd.Timestamp(actual_df["timestamps"].iloc[0]).isoformat() if "timestamps" in actual_df.columns else ""
+            ts_end   = pd.Timestamp(actual_df["timestamps"].iloc[min_len - 1]).isoformat() if "timestamps" in actual_df.columns else ""
+
+            window_summary.append({
+                "window":            window_num,
+                "ts_start":          ts_start,
+                "ts_end":            ts_end,
+                "start_price":       round(start_price, 6),
+                "actual_end":        round(act_window_end, 6),
+                "pred_end":          round(pred_window_end, 6),
+                "actual_move_pct":   round(act_w_pct, 4),
+                "pred_move_pct":     round(pred_w_pct, 4),
+                "window_dir_match":  w_match,
+                "candle_count":      min_len,
+            })
+
+            # Candle-level details
             for j in range(min_len):
                 act_close  = float(actual_df["close"].iloc[j])
                 pred_close = _safe_float(pred_df["close"].iloc[j])
@@ -359,33 +400,35 @@ def _backtest_worker(job_id: str, symbol: str, timeframe: str,
 
                 act_dir  = 1 if act_close  >= act_open  else -1
                 pred_dir = 1 if pred_close >= pred_open else -1
+                c_match  = (act_dir == pred_dir)
 
                 ts_raw = actual_df["timestamps"].iloc[j] if "timestamps" in actual_df.columns else None
                 ts_str = pd.Timestamp(ts_raw).isoformat() if ts_raw is not None else ""
 
                 rows.append({
-                    "window":         window_num,
-                    "candle_idx":     j + 1,
-                    "timestamp":      ts_str,
-                    "actual_open":    round(act_open, 6),
-                    "actual_close":   round(act_close, 6),
-                    "actual_high":    round(float(actual_df["high"].iloc[j]), 6),
-                    "actual_low":     round(float(actual_df["low"].iloc[j]), 6),
-                    "pred_open":      round(pred_open, 6),
-                    "pred_close":     round(pred_close, 6),
-                    "pred_high":      round(pred_high, 6),
-                    "pred_low":       round(pred_low, 6),
-                    "dir_match":      act_dir == pred_dir,
-                    "abs_error":      round(abs(act_close - pred_close), 6),
-                    "pct_error":      round(abs(act_close - pred_close) / act_close * 100, 4) if act_close != 0 else 0.0,
+                    "window":           window_num,
+                    "candle_idx":       j + 1,
+                    "timestamp":        ts_str,
+                    "actual_open":      round(act_open, 6),
+                    "actual_close":     round(act_close, 6),
+                    "actual_high":      round(float(actual_df["high"].iloc[j]), 6),
+                    "actual_low":       round(float(actual_df["low"].iloc[j]), 6),
+                    "pred_open":        round(pred_open, 6),
+                    "pred_close":       round(pred_close, 6),
+                    "pred_high":        round(pred_high, 6),
+                    "pred_low":         round(pred_low, 6),
+                    "dir_match":        c_match,
+                    "window_dir_match": w_match,
+                    "abs_error":        round(abs(act_close - pred_close), 6),
+                    "pct_error":        round(abs(act_close - pred_close) / act_close * 100, 4) if act_close != 0 else 0.0,
                 })
-                if act_dir == pred_dir:
-                    dir_correct += 1
-                n_windows += 1
+                if c_match:
+                    candle_dir_correct += 1
+                n_candles += 1
 
             logger.info("[job %s] Backtest progress %d/%d", job_id, i + 1, total)
 
-        if n_windows == 0:
+        if not window_summary:
             _fail_job(job_id, "No valid prediction windows could be generated.")
             return
 
@@ -397,14 +440,20 @@ def _backtest_worker(job_id: str, symbol: str, timeframe: str,
         rmse  = float(np.sqrt(np.mean(np.square(np.array(actual_closes) - np.array(pred_closes)))))
         mae   = float(np.mean(abs_errors))
         mape  = float(np.mean(pct_errors))
-        dir_acc = round(dir_correct / n_windows * 100, 2)
+
+        window_dir_acc = round(window_dir_correct / len(window_summary) * 100, 2)
+        candle_dir_acc = round(candle_dir_correct / n_candles * 100, 2) if n_candles > 0 else 0.0
 
         # Extract window start timestamps for chart markers
         window_starts = []
-        for i, pos in enumerate(positions):
-            if pos < len(df) and "timestamps" in df.columns:
-                ts_unix = int(pd.Timestamp(df["timestamps"].iloc[pos]).timestamp())
-                window_starts.append({"window": i + 1, "time": ts_unix})
+        for w in window_summary:
+            if w.get("ts_start"):
+                ts_unix = int(pd.Timestamp(w["ts_start"]).timestamp())
+                window_starts.append({
+                    "window": w["window"],
+                    "time": ts_unix,
+                    "match": w["window_dir_match"],
+                })
 
         # Build chart series for actual vs predicted (downsample if too many points)
         chart_rows = rows if len(rows) <= 500 else rows[::max(1, len(rows)//500)]
@@ -415,16 +464,20 @@ def _backtest_worker(job_id: str, symbol: str, timeframe: str,
             "start":     start_dt.isoformat(),
             "end":       end_dt.isoformat(),
             "metrics": {
-                "total_windows":       len(positions),
-                "evaluated_candles":   n_windows,
-                "directional_accuracy": dir_acc,
+                "total_windows":          len(window_summary),
+                "window_dir_correct":     window_dir_correct,
+                "window_dir_accuracy":    window_dir_acc,
+                "candle_dir_accuracy":    candle_dir_acc,
+                "directional_accuracy":   window_dir_acc,  # Primary metric is now Window-level Directional Accuracy!
+                "evaluated_candles":      n_candles,
                 "rmse":     round(rmse, 6),
                 "mae":      round(mae, 6),
                 "mape":     round(mape, 4),
                 "lookback": lookback,
                 "pred_len": pred_len,
             },
-            "window_starts": window_starts,
+            "window_summary": window_summary,
+            "window_starts":  window_starts,
             "table":  rows[:500],          # cap table at 500 rows for UI
             # OHLC candlestick data for predicted overlay
             "chart_predicted": [{
@@ -435,7 +488,8 @@ def _backtest_worker(job_id: str, symbol: str, timeframe: str,
                 "close": r["pred_close"],
             } for r in chart_rows if r["timestamp"]],
         })
-        logger.info("[job %s] Backtest complete. Dir accuracy: %.1f%%", job_id, dir_acc)
+        logger.info("[job %s] Backtest complete. Window Dir Accuracy: %.1f%% (%d/%d windows), Candle Dir Accuracy: %.1f%%",
+                    job_id, window_dir_acc, window_dir_correct, len(window_summary), candle_dir_acc)
 
     except Exception as exc:
         logger.error("[job %s] Backtest failed: %s", job_id, exc)
